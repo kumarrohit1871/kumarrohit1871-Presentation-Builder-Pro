@@ -1,8 +1,19 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "GctEOWxWQ0fGRI416UmVk"
 uri = "file://artifacts/slidesmith/public/hero-mockup.png"
 type = "image"
 title = "slide presentation app mockup"
+
+[[outputs]]
+id = "tNXbvbgYp21VTuv70TYZu"
+uri = "file://sample-decks/test-midnight-pulse.pptx"
+type = "slides"
+title = "Sample deck — Midnight Pulse template (with graphics)"
+
+[[outputs]]
+id = "j4SkcYJtc1ZY_KPczpLra"
+uri = "file://sample-decks/test-sunrise-gradient.pptx"
+type = "slides"
+title = "Sample deck — Sunrise Gradient template (with graphics)"

@@ -29,7 +29,7 @@ export default function Home() {
                     Beautiful slides in <span className="text-primary">seconds</span>, not hours.
                   </h1>
                   <p className="text-xl text-muted-foreground leading-relaxed">
-                    Stop wrestling with formatting. Describe your topic, pick a stunning template, and let SlideSmith craft a polished, professional deck instantly.
+                    Stop wrestling with formatting. Describe your topic, pick a stunning template, and let slidesmith.ai craft a polished, professional deck instantly.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4">
@@ -60,7 +60,7 @@ export default function Home() {
                 <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-primary to-secondary opacity-30 blur-2xl" />
                 <img
                   src={`${import.meta.env.BASE_URL}hero-mockup.png`}
-                  alt="SlideSmith AI generating beautiful presentations"
+                  alt="slidesmith.ai generating beautiful presentations"
                   className="relative rounded-2xl border border-border/50 bg-background/50 shadow-2xl"
                 />
               </div>
@@ -72,7 +72,7 @@ export default function Home() {
         <section className="bg-muted/50 py-24">
           <div className="container px-4 md:px-6">
             <div className="text-center mb-16 space-y-4">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">How SlideSmith Works</h2>
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">How slidesmith.ai Works</h2>
               <p className="text-lg text-muted-foreground max-w-[800px] mx-auto">
                 From blank page to boardroom-ready in three simple steps.
               </p>

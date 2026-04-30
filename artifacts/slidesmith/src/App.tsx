@@ -171,7 +171,7 @@ function ClerkProviderWithRoutes() {
         signIn: {
           start: {
             title: "Welcome back",
-            subtitle: "Sign in to SlideSmith",
+            subtitle: "Sign in to slidesmith.ai",
           },
         },
         signUp: {
