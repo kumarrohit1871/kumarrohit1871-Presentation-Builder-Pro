@@ -8,3 +8,107 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+}
+
+export interface Template {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  primaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  textColor: string;
+  fontHeading: string;
+  fontBody: string;
+}
+
+export interface Slide {
+  id: number;
+  presentationId: number;
+  position: number;
+  /** title | content | bullets | two-column | quote | section | conclusion */
+  layout: string;
+  title: string;
+  /** @nullable */
+  subtitle?: string | null;
+  bullets: string[];
+  /** @nullable */
+  body?: string | null;
+  /** @nullable */
+  notes?: string | null;
+}
+
+export interface Presentation {
+  id: number;
+  title: string;
+  topic: string;
+  templateId: string;
+  slideCount: number;
+  /** pending | ready | error */
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PresentationDetail {
+  id: number;
+  title: string;
+  topic: string;
+  /** @nullable */
+  dataInput?: string | null;
+  /** @nullable */
+  audience?: string | null;
+  /** @nullable */
+  tone?: string | null;
+  templateId: string;
+  slideCount: number;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  slides: Slide[];
+  downloadUrl: string;
+}
+
+export interface CreatePresentationInput {
+  /**
+   * @minLength 2
+   * @maxLength 200
+   */
+  topic: string;
+  /** @maxLength 8000 */
+  dataInput?: string;
+  /** @maxLength 200 */
+  audience?: string;
+  /** @maxLength 60 */
+  tone?: string;
+  templateId: string;
+  /**
+   * @minimum 4
+   * @maximum 16
+   */
+  slideCount: number;
+}
+
+export interface RegeneratePresentationInput {
+  templateId?: string;
+  /** @maxLength 60 */
+  tone?: string;
+  /**
+   * @minimum 4
+   * @maximum 16
+   */
+  slideCount?: number;
+}
+
+export interface UserStats {
+  totalPresentations: number;
+  totalSlides: number;
+  presentationsThisWeek: number;
+  /** @nullable */
+  favoriteTemplate?: string | null;
+  recent: Presentation[];
+}

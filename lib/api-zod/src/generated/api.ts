@@ -8,9 +8,211 @@
 import * as zod from "zod";
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
+});
+
+/**
+ * @summary List available presentation templates
+ */
+export const ListTemplatesResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string(),
+  category: zod.string(),
+  primaryColor: zod.string(),
+  accentColor: zod.string(),
+  backgroundColor: zod.string(),
+  textColor: zod.string(),
+  fontHeading: zod.string(),
+  fontBody: zod.string(),
+});
+export const ListTemplatesResponse = zod.array(ListTemplatesResponseItem);
+
+/**
+ * @summary List the current user's presentations
+ */
+export const ListPresentationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  topic: zod.string(),
+  templateId: zod.string(),
+  slideCount: zod.number(),
+  status: zod.string().describe("pending | ready | error"),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListPresentationsResponse = zod.array(
+  ListPresentationsResponseItem,
+);
+
+/**
+ * @summary Create a presentation, generate slides via AI
+ */
+export const createPresentationBodyTopicMin = 2;
+export const createPresentationBodyTopicMax = 200;
+
+export const createPresentationBodyDataInputMax = 8000;
+
+export const createPresentationBodyAudienceMax = 200;
+
+export const createPresentationBodyToneMax = 60;
+
+export const createPresentationBodySlideCountMin = 4;
+export const createPresentationBodySlideCountMax = 16;
+
+export const CreatePresentationBody = zod.object({
+  topic: zod
+    .string()
+    .min(createPresentationBodyTopicMin)
+    .max(createPresentationBodyTopicMax),
+  dataInput: zod.string().max(createPresentationBodyDataInputMax).optional(),
+  audience: zod.string().max(createPresentationBodyAudienceMax).optional(),
+  tone: zod.string().max(createPresentationBodyToneMax).optional(),
+  templateId: zod.string(),
+  slideCount: zod
+    .number()
+    .min(createPresentationBodySlideCountMin)
+    .max(createPresentationBodySlideCountMax),
+});
+
+/**
+ * @summary Recent presentations for the current user
+ */
+export const ListRecentPresentationsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  topic: zod.string(),
+  templateId: zod.string(),
+  slideCount: zod.number(),
+  status: zod.string().describe("pending | ready | error"),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListRecentPresentationsResponse = zod.array(
+  ListRecentPresentationsResponseItem,
+);
+
+/**
+ * @summary Get a presentation with all slides
+ */
+export const GetPresentationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetPresentationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  topic: zod.string(),
+  dataInput: zod.string().nullish(),
+  audience: zod.string().nullish(),
+  tone: zod.string().nullish(),
+  templateId: zod.string(),
+  slideCount: zod.number(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  slides: zod.array(
+    zod.object({
+      id: zod.number(),
+      presentationId: zod.number(),
+      position: zod.number(),
+      layout: zod
+        .string()
+        .describe(
+          "title | content | bullets | two-column | quote | section | conclusion",
+        ),
+      title: zod.string(),
+      subtitle: zod.string().nullish(),
+      bullets: zod.array(zod.string()),
+      body: zod.string().nullish(),
+      notes: zod.string().nullish(),
+    }),
+  ),
+  downloadUrl: zod.string(),
+});
+
+/**
+ * @summary Delete a presentation
+ */
+export const DeletePresentationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Regenerate slides for an existing presentation
+ */
+export const RegeneratePresentationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const regeneratePresentationBodyToneMax = 60;
+
+export const regeneratePresentationBodySlideCountMin = 4;
+export const regeneratePresentationBodySlideCountMax = 16;
+
+export const RegeneratePresentationBody = zod.object({
+  templateId: zod.string().optional(),
+  tone: zod.string().max(regeneratePresentationBodyToneMax).optional(),
+  slideCount: zod
+    .number()
+    .min(regeneratePresentationBodySlideCountMin)
+    .max(regeneratePresentationBodySlideCountMax)
+    .optional(),
+});
+
+export const RegeneratePresentationResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  topic: zod.string(),
+  dataInput: zod.string().nullish(),
+  audience: zod.string().nullish(),
+  tone: zod.string().nullish(),
+  templateId: zod.string(),
+  slideCount: zod.number(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+  slides: zod.array(
+    zod.object({
+      id: zod.number(),
+      presentationId: zod.number(),
+      position: zod.number(),
+      layout: zod
+        .string()
+        .describe(
+          "title | content | bullets | two-column | quote | section | conclusion",
+        ),
+      title: zod.string(),
+      subtitle: zod.string().nullish(),
+      bullets: zod.array(zod.string()),
+      body: zod.string().nullish(),
+      notes: zod.string().nullish(),
+    }),
+  ),
+  downloadUrl: zod.string(),
+});
+
+/**
+ * @summary Dashboard stats for the current user
+ */
+export const GetUserStatsResponse = zod.object({
+  totalPresentations: zod.number(),
+  totalSlides: zod.number(),
+  presentationsThisWeek: zod.number(),
+  favoriteTemplate: zod.string().nullish(),
+  recent: zod.array(
+    zod.object({
+      id: zod.number(),
+      title: zod.string(),
+      topic: zod.string(),
+      templateId: zod.string(),
+      slideCount: zod.number(),
+      status: zod.string().describe("pending | ready | error"),
+      createdAt: zod.coerce.date(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
 });

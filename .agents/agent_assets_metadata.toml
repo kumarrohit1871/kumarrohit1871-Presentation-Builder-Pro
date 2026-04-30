@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "GctEOWxWQ0fGRI416UmVk"
+uri = "file://artifacts/slidesmith/public/hero-mockup.png"
+type = "image"
+title = "slide presentation app mockup"

@@ -10,13 +10,18 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: templates
+    description: Presentation templates
+  - name: presentations
+    description: User presentations
+  - name: stats
+    description: Dashboard stats
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +29,145 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List available presentation templates
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Template"
+
+  /presentations:
+    get:
+      operationId: listPresentations
+      tags: [presentations]
+      summary: List the current user's presentations
+      responses:
+        "200":
+          description: List of presentations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Presentation"
+    post:
+      operationId: createPresentation
+      tags: [presentations]
+      summary: Create a presentation, generate slides via AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePresentationInput"
+      responses:
+        "201":
+          description: Created presentation with generated slides
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresentationDetail"
+
+  /presentations/recent:
+    get:
+      operationId: listRecentPresentations
+      tags: [presentations]
+      summary: Recent presentations for the current user
+      responses:
+        "200":
+          description: Recent presentations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Presentation"
+
+  /presentations/{id}:
+    get:
+      operationId: getPresentation
+      tags: [presentations]
+      summary: Get a presentation with all slides
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Presentation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresentationDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deletePresentation
+      tags: [presentations]
+      summary: Delete a presentation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /presentations/{id}/regenerate:
+    post:
+      operationId: regeneratePresentation
+      tags: [presentations]
+      summary: Regenerate slides for an existing presentation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegeneratePresentationInput"
+      responses:
+        "200":
+          description: Updated presentation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PresentationDetail"
+
+  /me/stats:
+    get:
+      operationId: getUserStats
+      tags: [stats]
+      summary: Dashboard stats for the current user
+      responses:
+        "200":
+          description: User stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +178,215 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Template:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        primaryColor:
+          type: string
+        accentColor:
+          type: string
+        backgroundColor:
+          type: string
+        textColor:
+          type: string
+        fontHeading:
+          type: string
+        fontBody:
+          type: string
+      required:
+        - id
+        - name
+        - description
+        - category
+        - primaryColor
+        - accentColor
+        - backgroundColor
+        - textColor
+        - fontHeading
+        - fontBody
+
+    Slide:
+      type: object
+      properties:
+        id:
+          type: integer
+        presentationId:
+          type: integer
+        position:
+          type: integer
+        layout:
+          type: string
+          description: "title | content | bullets | two-column | quote | section | conclusion"
+        title:
+          type: string
+        subtitle:
+          type: ["string", "null"]
+        bullets:
+          type: array
+          items:
+            type: string
+        body:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required:
+        - id
+        - presentationId
+        - position
+        - layout
+        - title
+        - bullets
+
+    Presentation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        topic:
+          type: string
+        templateId:
+          type: string
+        slideCount:
+          type: integer
+        status:
+          type: string
+          description: "pending | ready | error"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - topic
+        - templateId
+        - slideCount
+        - status
+        - createdAt
+        - updatedAt
+
+    PresentationDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        topic:
+          type: string
+        dataInput:
+          type: ["string", "null"]
+        audience:
+          type: ["string", "null"]
+        tone:
+          type: ["string", "null"]
+        templateId:
+          type: string
+        slideCount:
+          type: integer
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        slides:
+          type: array
+          items:
+            $ref: "#/components/schemas/Slide"
+        downloadUrl:
+          type: string
+      required:
+        - id
+        - title
+        - topic
+        - templateId
+        - slideCount
+        - status
+        - createdAt
+        - updatedAt
+        - slides
+        - downloadUrl
+
+    CreatePresentationInput:
+      type: object
+      properties:
+        topic:
+          type: string
+          minLength: 2
+          maxLength: 200
+        dataInput:
+          type: string
+          maxLength: 8000
+        audience:
+          type: string
+          maxLength: 200
+        tone:
+          type: string
+          maxLength: 60
+        templateId:
+          type: string
+        slideCount:
+          type: integer
+          minimum: 4
+          maximum: 16
+      required:
+        - topic
+        - templateId
+        - slideCount
+
+    RegeneratePresentationInput:
+      type: object
+      properties:
+        templateId:
+          type: string
+        tone:
+          type: string
+          maxLength: 60
+        slideCount:
+          type: integer
+          minimum: 4
+          maximum: 16
+
+    UserStats:
+      type: object
+      properties:
+        totalPresentations:
+          type: integer
+        totalSlides:
+          type: integer
+        presentationsThisWeek:
+          type: integer
+        favoriteTemplate:
+          type: ["string", "null"]
+        recent:
+          type: array
+          items:
+            $ref: "#/components/schemas/Presentation"
+      required:
+        - totalPresentations
+        - totalSlides
+        - presentationsThisWeek
+        - recent

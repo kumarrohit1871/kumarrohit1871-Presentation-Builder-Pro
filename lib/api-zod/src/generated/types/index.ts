@@ -6,4 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createPresentationInput";
+export * from "./errorResponse";
 export * from "./healthStatus";
+export * from "./presentation";
+export * from "./presentationDetail";
+export * from "./regeneratePresentationInput";
+export * from "./slide";
+export * from "./template";
+export * from "./userStats";

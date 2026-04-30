@@ -5,18 +5,30 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreatePresentationInput,
+  ErrorResponse,
+  HealthStatus,
+  Presentation,
+  PresentationDetail,
+  RegeneratePresentationInput,
+  Template,
+  UserStats,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -25,7 +37,6 @@ type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const getHealthCheckUrl = () => {
@@ -92,6 +103,652 @@ export function useHealthCheck<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getHealthCheckQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List available presentation templates
+ */
+export const getListTemplatesUrl = () => {
+  return `/api/templates`;
+};
+
+export const listTemplates = async (
+  options?: RequestInit,
+): Promise<Template[]> => {
+  return customFetch<Template[]>(getListTemplatesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListTemplatesQueryKey = () => {
+  return [`/api/templates`] as const;
+};
+
+export const getListTemplatesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTemplates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTemplates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListTemplatesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTemplates>>> = ({
+    signal,
+  }) => listTemplates({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTemplates>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListTemplatesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTemplates>>
+>;
+export type ListTemplatesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List available presentation templates
+ */
+
+export function useListTemplates<
+  TData = Awaited<ReturnType<typeof listTemplates>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listTemplates>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListTemplatesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List the current user's presentations
+ */
+export const getListPresentationsUrl = () => {
+  return `/api/presentations`;
+};
+
+export const listPresentations = async (
+  options?: RequestInit,
+): Promise<Presentation[]> => {
+  return customFetch<Presentation[]>(getListPresentationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListPresentationsQueryKey = () => {
+  return [`/api/presentations`] as const;
+};
+
+export const getListPresentationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPresentations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPresentations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPresentationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPresentations>>
+  > = ({ signal }) => listPresentations({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPresentations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListPresentationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPresentations>>
+>;
+export type ListPresentationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List the current user's presentations
+ */
+
+export function useListPresentations<
+  TData = Awaited<ReturnType<typeof listPresentations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPresentations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListPresentationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a presentation, generate slides via AI
+ */
+export const getCreatePresentationUrl = () => {
+  return `/api/presentations`;
+};
+
+export const createPresentation = async (
+  createPresentationInput: CreatePresentationInput,
+  options?: RequestInit,
+): Promise<PresentationDetail> => {
+  return customFetch<PresentationDetail>(getCreatePresentationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createPresentationInput),
+  });
+};
+
+export const getCreatePresentationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPresentation>>,
+    TError,
+    { data: BodyType<CreatePresentationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPresentation>>,
+  TError,
+  { data: BodyType<CreatePresentationInput> },
+  TContext
+> => {
+  const mutationKey = ["createPresentation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPresentation>>,
+    { data: BodyType<CreatePresentationInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPresentation(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePresentationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPresentation>>
+>;
+export type CreatePresentationMutationBody = BodyType<CreatePresentationInput>;
+export type CreatePresentationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a presentation, generate slides via AI
+ */
+export const useCreatePresentation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPresentation>>,
+    TError,
+    { data: BodyType<CreatePresentationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createPresentation>>,
+  TError,
+  { data: BodyType<CreatePresentationInput> },
+  TContext
+> => {
+  return useMutation(getCreatePresentationMutationOptions(options));
+};
+
+/**
+ * @summary Recent presentations for the current user
+ */
+export const getListRecentPresentationsUrl = () => {
+  return `/api/presentations/recent`;
+};
+
+export const listRecentPresentations = async (
+  options?: RequestInit,
+): Promise<Presentation[]> => {
+  return customFetch<Presentation[]>(getListRecentPresentationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListRecentPresentationsQueryKey = () => {
+  return [`/api/presentations/recent`] as const;
+};
+
+export const getListRecentPresentationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRecentPresentations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRecentPresentations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListRecentPresentationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listRecentPresentations>>
+  > = ({ signal }) => listRecentPresentations({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRecentPresentations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListRecentPresentationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRecentPresentations>>
+>;
+export type ListRecentPresentationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Recent presentations for the current user
+ */
+
+export function useListRecentPresentations<
+  TData = Awaited<ReturnType<typeof listRecentPresentations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listRecentPresentations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListRecentPresentationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a presentation with all slides
+ */
+export const getGetPresentationUrl = (id: number) => {
+  return `/api/presentations/${id}`;
+};
+
+export const getPresentation = async (
+  id: number,
+  options?: RequestInit,
+): Promise<PresentationDetail> => {
+  return customFetch<PresentationDetail>(getGetPresentationUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetPresentationQueryKey = (id: number) => {
+  return [`/api/presentations/${id}`] as const;
+};
+
+export const getGetPresentationQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPresentation>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPresentation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPresentationQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPresentation>>> = ({
+    signal,
+  }) => getPresentation(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPresentation>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetPresentationQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPresentation>>
+>;
+export type GetPresentationQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get a presentation with all slides
+ */
+
+export function useGetPresentation<
+  TData = Awaited<ReturnType<typeof getPresentation>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getPresentation>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetPresentationQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Delete a presentation
+ */
+export const getDeletePresentationUrl = (id: number) => {
+  return `/api/presentations/${id}`;
+};
+
+export const deletePresentation = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeletePresentationUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeletePresentationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePresentation>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePresentation>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deletePresentation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePresentation>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deletePresentation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePresentationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePresentation>>
+>;
+
+export type DeletePresentationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a presentation
+ */
+export const useDeletePresentation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePresentation>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deletePresentation>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeletePresentationMutationOptions(options));
+};
+
+/**
+ * @summary Regenerate slides for an existing presentation
+ */
+export const getRegeneratePresentationUrl = (id: number) => {
+  return `/api/presentations/${id}/regenerate`;
+};
+
+export const regeneratePresentation = async (
+  id: number,
+  regeneratePresentationInput?: RegeneratePresentationInput,
+  options?: RequestInit,
+): Promise<PresentationDetail> => {
+  return customFetch<PresentationDetail>(getRegeneratePresentationUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(regeneratePresentationInput),
+  });
+};
+
+export const getRegeneratePresentationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof regeneratePresentation>>,
+    TError,
+    { id: number; data: BodyType<RegeneratePresentationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof regeneratePresentation>>,
+  TError,
+  { id: number; data: BodyType<RegeneratePresentationInput> },
+  TContext
+> => {
+  const mutationKey = ["regeneratePresentation"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof regeneratePresentation>>,
+    { id: number; data: BodyType<RegeneratePresentationInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return regeneratePresentation(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RegeneratePresentationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof regeneratePresentation>>
+>;
+export type RegeneratePresentationMutationBody =
+  BodyType<RegeneratePresentationInput>;
+export type RegeneratePresentationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Regenerate slides for an existing presentation
+ */
+export const useRegeneratePresentation = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof regeneratePresentation>>,
+    TError,
+    { id: number; data: BodyType<RegeneratePresentationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof regeneratePresentation>>,
+  TError,
+  { id: number; data: BodyType<RegeneratePresentationInput> },
+  TContext
+> => {
+  return useMutation(getRegeneratePresentationMutationOptions(options));
+};
+
+/**
+ * @summary Dashboard stats for the current user
+ */
+export const getGetUserStatsUrl = () => {
+  return `/api/me/stats`;
+};
+
+export const getUserStats = async (
+  options?: RequestInit,
+): Promise<UserStats> => {
+  return customFetch<UserStats>(getGetUserStatsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetUserStatsQueryKey = () => {
+  return [`/api/me/stats`] as const;
+};
+
+export const getGetUserStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUserStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getUserStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetUserStatsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getUserStats>>> = ({
+    signal,
+  }) => getUserStats({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUserStats>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetUserStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getUserStats>>
+>;
+export type GetUserStatsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Dashboard stats for the current user
+ */
+
+export function useGetUserStats<
+  TData = Awaited<ReturnType<typeof getUserStats>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getUserStats>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetUserStatsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
