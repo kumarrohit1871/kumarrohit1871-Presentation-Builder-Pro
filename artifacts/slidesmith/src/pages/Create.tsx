@@ -13,9 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Slider } from "@/components/ui/slider";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Loader2, Wand2, ArrowLeft } from "lucide-react";
+import { Loader2, Wand2, ArrowLeft, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { TemplateMiniPreview } from "@/components/TemplateMiniPreview";
 
 const formSchema = z.object({
   topic: z.string().min(2, "Topic must be at least 2 characters").max(200),
@@ -247,33 +248,36 @@ export default function Create() {
                           <div className="grid gap-3">
                             {templatesLoading ? (
                               Array.from({ length: 4 }).map((_, i) => (
-                                <Skeleton key={i} className="h-24 rounded-lg w-full" />
+                                <Skeleton key={i} className="h-20 rounded-lg w-full" />
                               ))
                             ) : templates?.map((template) => (
                               <div
                                 key={template.id}
                                 onClick={() => field.onChange(template.id)}
                                 className={cn(
-                                  "relative overflow-hidden rounded-lg border-2 cursor-pointer transition-all",
-                                  field.value === template.id ? "border-indigo-600 ring-2 ring-indigo-200 shadow-md" : "border-border hover:border-primary/50"
+                                  "relative overflow-hidden rounded-lg border-2 cursor-pointer transition-all duration-150",
+                                  field.value === template.id
+                                    ? "border-indigo-600 ring-2 ring-indigo-200 shadow-md scale-[1.01]"
+                                    : "border-transparent hover:border-indigo-300 hover:shadow-sm"
                                 )}
                               >
-                                <div 
-                                  className="h-16 w-full px-3 py-2 flex flex-col justify-center"
-                                  style={{ backgroundColor: template.backgroundColor, color: template.textColor }}
+                                <TemplateMiniPreview template={template} variant="picker" />
+                                {/* Name overlay on top of the preview */}
+                                <div
+                                  className="absolute bottom-0 left-0 right-0 px-2 py-1.5 flex items-center justify-between"
+                                  style={{ background: `#${template.primaryColor}cc` }}
                                 >
-                                  <h3 className="font-bold text-sm truncate" style={{ color: template.primaryColor }}>
-                                    {template.name}
-                                  </h3>
-                                  <div className="flex gap-1 mt-2">
-                                    {[template.primaryColor, template.accentColor].map((color, i) => (
-                                      <div key={i} className="h-3 w-3 rounded-full border border-black/10" style={{ backgroundColor: color }} />
-                                    ))}
-                                  </div>
+                                  <span className="text-xs font-semibold text-white truncate">{template.name}</span>
+                                  <span
+                                    className="text-[9px] font-bold uppercase tracking-widest px-1.5 py-0.5 rounded ml-1 shrink-0"
+                                    style={{ background: `#${template.accentColor}`, color: "#fff" }}
+                                  >
+                                    {template.category}
+                                  </span>
                                 </div>
                                 {field.value === template.id && (
-                                  <div className="absolute top-2 right-2 bg-indigo-600 text-white rounded-full p-0.5">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                  <div className="absolute top-1.5 right-1.5 bg-indigo-600 text-white rounded-full p-0.5 shadow-md">
+                                    <Check className="w-3 h-3" strokeWidth={3} />
                                   </div>
                                 )}
                               </div>

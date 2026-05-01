@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Sparkles, Zap, Palette, Presentation as PresentationIcon, Clock, ShieldCheck } from "lucide-react";
+import { TemplateMiniPreview } from "@/components/TemplateMiniPreview";
 
 export default function Home() {
   const { data: templates, isLoading } = useListTemplates();
@@ -137,33 +138,29 @@ export default function Home() {
                 ))
               ) : (
                 templates?.slice(0, 6).map((template) => (
-                  <div key={template.id} className="group relative overflow-hidden rounded-xl border border-border bg-white shadow-sm transition-all hover:shadow-md hover:ring-2 hover:ring-indigo-400 hover:ring-offset-2">
-                    <div style={{backgroundColor: template.primaryColor || '#4F46E5'}} className="h-1.5 w-full absolute top-0 left-0 z-10"/>
-                    <div 
-                      className="h-48 w-full p-6 flex flex-col justify-center relative mt-1.5"
-                      style={{ 
-                        backgroundColor: template.backgroundColor,
-                        color: template.textColor,
-                        fontFamily: template.fontHeading
+                  <div
+                    key={template.id}
+                    className="group relative overflow-hidden rounded-xl shadow-md transition-all duration-200 hover:shadow-xl hover:-translate-y-1 hover:ring-2 hover:ring-indigo-400 hover:ring-offset-2 cursor-default"
+                  >
+                    <TemplateMiniPreview template={template} variant="gallery" />
+                    <div
+                      className="p-4 border-t flex justify-between items-center"
+                      style={{
+                        background: `#${template.primaryColor}`,
+                        borderColor: `#${template.accentColor}33`,
                       }}
                     >
-                      <h3 className="text-2xl font-bold mb-2 truncate" style={{ color: template.primaryColor }}>
+                      <span
+                        className="font-semibold text-sm text-white"
+                      >
                         {template.name}
-                      </h3>
-                      <p className="opacity-80 text-sm line-clamp-2" style={{ fontFamily: template.fontBody }}>
-                        {template.description}
-                      </p>
-                      
-                      {/* Swatches */}
-                      <div className="absolute bottom-4 right-4 flex gap-1">
-                        {[template.primaryColor, template.accentColor, template.backgroundColor].map((color, i) => (
-                          <div key={i} className="h-6 w-6 rounded-full border border-black/10 shadow-sm" style={{ backgroundColor: color }} />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="p-4 border-t border-border flex justify-between items-center bg-white">
-                      <span className="font-medium">{template.name}</span>
-                      <span className="text-xs text-muted-foreground uppercase tracking-wider">{template.category}</span>
+                      </span>
+                      <span
+                        className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded"
+                        style={{ background: `#${template.accentColor}`, color: "#fff" }}
+                      >
+                        {template.category}
+                      </span>
                     </div>
                   </div>
                 ))
