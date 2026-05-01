@@ -101,13 +101,13 @@ export default function Create() {
       <Navbar />
       
       <main className="flex-1 container max-w-4xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <Link href="/dashboard" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground mb-4">
+        <div className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white -mx-4 px-8 py-8 mb-8">
+          <Link href="/dashboard" className="inline-flex items-center text-sm font-medium text-white/80 hover:text-white mb-4">
             <ArrowLeft className="mr-1 h-4 w-4" />
             Back to Dashboard
           </Link>
           <h1 className="text-3xl font-bold tracking-tight">Create Presentation</h1>
-          <p className="text-muted-foreground mt-1">Tell us what you want to present, and we'll handle the rest.</p>
+          <p className="text-white/80 mt-1">Tell us what you want to present, and we'll handle the rest.</p>
         </div>
 
         <Form {...form}>
@@ -115,7 +115,7 @@ export default function Create() {
             <div className="grid gap-8 md:grid-cols-[1fr_300px]">
               <div className="space-y-6">
                 <div className="space-y-4 rounded-xl border bg-card p-6 shadow-sm">
-                  <h2 className="text-xl font-semibold">1. Content</h2>
+                  <h2 className="text-xl font-semibold"><span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold mr-2">1</span>Content</h2>
                   
                   <FormField
                     control={form.control}
@@ -153,7 +153,7 @@ export default function Create() {
                 </div>
 
                 <div className="space-y-4 rounded-xl border bg-card p-6 shadow-sm">
-                  <h2 className="text-xl font-semibold">2. Context</h2>
+                  <h2 className="text-xl font-semibold"><span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold mr-2">2</span>Context</h2>
                   
                   <FormField
                     control={form.control}
@@ -187,7 +187,7 @@ export default function Create() {
                                   className={cn(
                                     "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
                                     field.value === tone 
-                                      ? "bg-primary text-primary-foreground border-primary" 
+                                      ? "bg-indigo-600 text-white border-indigo-600" 
                                       : "bg-muted/50 border-border hover:bg-muted text-muted-foreground hover:text-foreground"
                                   )}
                                 >
@@ -206,7 +206,7 @@ export default function Create() {
 
               <div className="space-y-6">
                 <div className="space-y-6 rounded-xl border bg-card p-6 shadow-sm">
-                  <h2 className="text-xl font-semibold">3. Structure</h2>
+                  <h2 className="text-xl font-semibold"><span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold mr-2">3</span>Structure</h2>
                   
                   <FormField
                     control={form.control}
@@ -235,7 +235,7 @@ export default function Create() {
                 </div>
 
                 <div className="space-y-4 rounded-xl border bg-card p-6 shadow-sm flex-1">
-                  <h2 className="text-xl font-semibold">4. Style</h2>
+                  <h2 className="text-xl font-semibold"><span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold mr-2">4</span>Style</h2>
                   
                   <FormField
                     control={form.control}
@@ -255,7 +255,7 @@ export default function Create() {
                                 onClick={() => field.onChange(template.id)}
                                 className={cn(
                                   "relative overflow-hidden rounded-lg border-2 cursor-pointer transition-all",
-                                  field.value === template.id ? "border-primary shadow-md" : "border-border hover:border-primary/50"
+                                  field.value === template.id ? "border-indigo-600 ring-2 ring-indigo-200 shadow-md" : "border-border hover:border-primary/50"
                                 )}
                               >
                                 <div 
@@ -272,7 +272,7 @@ export default function Create() {
                                   </div>
                                 </div>
                                 {field.value === template.id && (
-                                  <div className="absolute top-2 right-2 bg-primary text-primary-foreground rounded-full p-0.5">
+                                  <div className="absolute top-2 right-2 bg-indigo-600 text-white rounded-full p-0.5">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-3 h-3"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                   </div>
                                 )}
@@ -289,7 +289,7 @@ export default function Create() {
             </div>
 
             <div className="flex justify-end pt-4 pb-12">
-              <Button type="submit" size="lg" className="px-8" disabled={isPending}>
+              <Button type="submit" size="lg" className="px-10 py-4 rounded-xl font-bold bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-200" disabled={isPending}>
                 {isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

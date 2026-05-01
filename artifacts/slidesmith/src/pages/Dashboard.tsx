@@ -16,13 +16,13 @@ export default function Dashboard() {
       <Navbar />
       
       <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <div className="bg-gradient-to-r from-indigo-50 to-violet-50 py-8 px-6 rounded-2xl mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-            <p className="text-muted-foreground mt-1">Welcome back. Here's an overview of your presentations.</p>
+            <h1 className="text-3xl font-bold tracking-tight text-indigo-900">Dashboard</h1>
+            <p className="text-indigo-700/80 mt-1">Welcome back. Here's an overview of your presentations.</p>
           </div>
           <Link href="/create">
-            <Button className="gap-2 shadow-sm">
+            <Button className="gap-2 shadow-sm bg-gradient-to-r from-indigo-600 to-violet-600 text-white hover:from-indigo-700 hover:to-violet-700">
               <Plus className="h-4 w-4" />
               New Presentation
             </Button>
@@ -35,25 +35,29 @@ export default function Dashboard() {
             title="Total Presentations" 
             value={stats?.totalPresentations} 
             loading={statsLoading} 
-            icon={<PresentationIcon className="h-4 w-4 text-primary" />} 
+            icon={<div className="bg-indigo-100 text-indigo-600 rounded-xl p-2"><PresentationIcon className="h-5 w-5" /></div>}
+            accentColor="bg-indigo-500"
           />
           <StatCard 
             title="Total Slides" 
             value={stats?.totalSlides} 
             loading={statsLoading} 
-            icon={<FileText className="h-4 w-4 text-secondary" />} 
+            icon={<div className="bg-teal-100 text-teal-600 rounded-xl p-2"><FileText className="h-5 w-5" /></div>}
+            accentColor="bg-teal-500"
           />
           <StatCard 
             title="Created This Week" 
             value={stats?.presentationsThisWeek} 
             loading={statsLoading} 
-            icon={<Clock className="h-4 w-4 text-accent" />} 
+            icon={<div className="bg-orange-100 text-orange-600 rounded-xl p-2"><Clock className="h-5 w-5" /></div>}
+            accentColor="bg-orange-500"
           />
           <StatCard 
             title="Favorite Template" 
             value={stats?.favoriteTemplate || "None yet"} 
             loading={statsLoading} 
-            icon={<LayoutTemplate className="h-4 w-4 text-primary" />} 
+            icon={<div className="bg-violet-100 text-violet-600 rounded-xl p-2"><LayoutTemplate className="h-5 w-5" /></div>}
+            accentColor="bg-violet-500"
           />
         </div>
 
@@ -122,9 +126,10 @@ export default function Dashboard() {
   );
 }
 
-function StatCard({ title, value, loading, icon }: { title: string; value: string | number | undefined; loading: boolean; icon: React.ReactNode }) {
+function StatCard({ title, value, loading, icon, accentColor }: { title: string; value: string | number | undefined; loading: boolean; icon: React.ReactNode; accentColor?: string }) {
   return (
-    <div className="rounded-xl border bg-card p-6 shadow-sm">
+    <div className="rounded-xl border bg-card p-6 shadow-sm relative overflow-hidden">
+      {accentColor && <div className={`absolute left-0 top-0 bottom-0 w-1 ${accentColor}`} />}
       <div className="flex flex-row items-center justify-between pb-2">
         <h3 className="text-sm font-medium tracking-tight text-muted-foreground">{title}</h3>
         {icon}

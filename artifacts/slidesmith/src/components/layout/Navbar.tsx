@@ -17,11 +17,12 @@ export function Navbar() {
   const { signOut } = useClerk();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full bg-white/80 backdrop-blur border-b border-white/20">
+      <div className="h-[3px] w-full bg-gradient-to-r from-violet-600 via-indigo-600 to-teal-500" />
       <div className="container flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
           <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="slidesmith.ai" className="h-8 w-8" />
-          <span className="text-xl font-bold tracking-tight text-primary">slidesmith<span className="text-secondary">.ai</span></span>
+          <span className="text-xl font-bold tracking-tight text-indigo-700">slidesmith<span className="text-orange-500">.ai</span></span>
         </Link>
 
         {isSignedIn ? (

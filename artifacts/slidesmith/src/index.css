@@ -78,7 +78,7 @@
   --elevate-2: rgba(0,0,0, .08);
 
   /* Deep Indigo, Coral, Teal */
-  --background: 240 5% 98%;
+  --background: 240 20% 97%;
   --foreground: 240 10% 4%;
   
   --card: 0 0% 100%;
@@ -89,22 +89,22 @@
   --popover-foreground: 240 10% 4%;
   --popover-border: 240 5% 90%;
 
-  --primary: 244 47% 20%; /* Deep Indigo */
+  --primary: 247 84% 58%;
   --primary-foreground: 0 0% 100%;
   
-  --secondary: 173 80% 40%; /* Teal */
+  --secondary: 173 80% 36%;
   --secondary-foreground: 0 0% 100%;
 
-  --muted: 240 5% 96%;
-  --muted-foreground: 240 5% 45%;
+  --muted: 247 30% 94%;
+  --muted-foreground: 247 20% 45%;
 
-  --accent: 350 89% 60%; /* Coral */
+  --accent: 21 95% 58%;
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 240 5% 90%;
+  --border: 247 30% 88%;
   --input: 240 5% 90%;
   --ring: 244 47% 20%;
   
